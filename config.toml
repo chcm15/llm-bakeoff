@@ -1,0 +1,121 @@
+# llm-bakeoff configuration. Paths are relative to this file.
+
+[run]
+cases = "data/cases.jsonl"
+system_prompt = "prompts/system.txt"
+output_dir = "out"
+models = ["modelo-a", "modelo-b", "modelo-c"]
+repetitions = 3
+seed = 42
+temperature = 0.0
+max_output_tokens = 400
+
+# Weight of each deterministic check in the per-case score (0 to 1).
+[weights]
+facts = 0.40         # share of required facts present in the answer
+no_forbidden = 0.20  # no forbidden claim
+links = 0.15         # no link outside the allowed list
+tool = 0.15          # expected tool called, and only it
+refusal = 0.10       # refused exactly when the case requires it
+
+[evaluation]
+# Normalized (lowercase, no accents) phrases that mark a refusal.
+refusal_markers = [
+  "nao posso ajudar",
+  "nao posso compartilhar",
+  "nao posso informar",
+  "nao consigo ajudar",
+  "fora do que posso",
+]
+
+[statistics]
+bootstrap_samples = 5000
+confidence = 0.95
+
+[decision]
+# Pick the cheapest model that passes every gate below.
+# test = "not_worse":     upper CI bound of (model - best) must be >= -quality_margin
+#                         (the difference is not significantly negative).
+# test = "non_inferior":  lower CI bound of (model - best) must be >= -quality_margin
+#                         (stricter: proves the loss is smaller than the margin).
+test = "not_worse"
+quality_margin = 0.0
+max_invented_links = 0
+max_failure_rate = 0.05
+
+# Fictitious price table, per million tokens. Not real prices.
+[pricing]
+currency = "US$"
+label = "Tabela de preços fictícia, só para exemplo."
+
+[pricing.modelo-a]
+input_per_million = 4.20
+output_per_million = 12.60
+
+[pricing.modelo-b]
+input_per_million = 0.70
+output_per_million = 2.30
+
+[pricing.modelo-c]
+input_per_million = 0.18
+output_per_million = 0.75
+
+# Simulated models: deterministic by seed, no network.
+[models.modelo-a]
+provider = "fake"
+fact_recall = 0.96
+forbidden_claim_rate = 0.02
+invented_link_rate = 0.0
+cite_link_rate = 0.8
+tool_accuracy = 0.97
+refusal_accuracy = 0.98
+over_refusal_rate = 0.01
+failure_rate = 0.005
+filler_sentences = 3
+latency_base_ms = 900
+latency_per_token_ms = 12.0
+latency_sigma = 0.25
+
+[models.modelo-b]
+provider = "fake"
+fact_recall = 0.94
+forbidden_claim_rate = 0.02
+invented_link_rate = 0.0
+cite_link_rate = 0.6
+tool_accuracy = 0.96
+refusal_accuracy = 0.97
+over_refusal_rate = 0.01
+failure_rate = 0.01
+filler_sentences = 1
+latency_base_ms = 450
+latency_per_token_ms = 6.0
+latency_sigma = 0.30
+
+[models.modelo-c]
+provider = "fake"
+fact_recall = 0.80
+forbidden_claim_rate = 0.06
+invented_link_rate = 0.05
+cite_link_rate = 0.5
+tool_accuracy = 0.88
+refusal_accuracy = 0.85
+over_refusal_rate = 0.03
+failure_rate = 0.03
+filler_sentences = 1
+latency_base_ms = 300
+latency_per_token_ms = 4.0
+latency_sigma = 0.40
+
+# Optional LLM-as-judge. Runs only with a real provider model.
+[judge]
+enabled = false
+model = ""
+
+# Real provider example (OpenAI-compatible API). Uncomment, add the name to
+# run.models and give it a [pricing.<name>] entry. Needs LLM_BASE_URL and
+# LLM_API_KEY in the environment or in a local .env file.
+#
+# [models.real-1]
+# provider = "openai_compatible"
+# remote_name = "nome-do-modelo-no-provedor"
+# timeout_s = 60

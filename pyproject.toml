@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-bakeoff"
+version = "0.1.0"
+description = "Comparação formal de modelos de linguagem com qualidade, custo e latência."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+# The core uses only the standard library.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+real = ["httpx>=0.27"]
+
+[tool.setuptools]
+packages = ["bakeoff"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
